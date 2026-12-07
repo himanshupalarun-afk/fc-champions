@@ -1,0 +1,408 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FC CHAMPIONS | Football Hub</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#07110e;--panel:#10231c;--green:#b7f34a;--muted:#a9b9ad;--line:#294337;--gold:#ffd66b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#173c2b,#07110e 65%);color:#f4fff6;font-family:Arial,sans-serif;padding:12px}
+header{background:linear-gradient(120deg,#183e2b,#0d1b15);border:1px solid #527b4c;border-radius:18px;padding:20px;text-align:center}
+header h1{font-size:27px;margin:0;color:var(--green);letter-spacing:2px}
+header p{color:#d2e7d5;margin-bottom:0}
+.score{display:flex;justify-content:space-around;margin-top:18px;background:#08140e;border-radius:12px;padding:12px}
+.score b{color:var(--green);font-size:19px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 0}
+button{background:var(--green);color:#102014;border:0;border-radius:9px;padding:11px;font-weight:bold;cursor:pointer}
+nav button{background:#193729;color:white;border:1px solid #315541;font-size:12px}
+button.secondary{background:#294638;color:white}
+button.danger{background:#8c3030;color:white}
+button:active{transform:scale(.98)}
+.card{background:linear-gradient(145deg,#14291f,#0d1b15);border:1px solid var(--line);padding:15px;border-radius:15px;margin-bottom:13px}
+h2{color:var(--green);font-size:20px}
+h3{color:var(--gold)}
+p{color:#d0dfd3;line-height:1.5}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;background:#07150e;border:1px solid #385746;border-radius:8px;color:white}
+textarea{min-height:80px;resize:vertical}
+label{display:block;color:var(--green);font-size:12px;margin-top:9px;font-weight:bold}
+.hidden{display:none!important}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.item{background:#1c3628;padding:12px;border-radius:10px;margin:8px 0}
+.small{font-size:12px;color:var(--muted)}
+.tag{display:inline-block;background:#294b35;color:var(--green);padding:5px 9px;border-radius:20px;font-size:11px}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:9px;text-align:left;border-bottom:1px solid var(--line)}
+.pitch{background:linear-gradient(90deg,#14552f,#1b713d,#14552f);border:3px solid #d8f5dc;border-radius:12px;padding:10px;margin:12px 0}
+.pitchline{border:1px solid #d8f5dc;border-radius:50%;width:90px;height:55px;margin:8px auto}
+.slot{background:#092c19;border:1px solid #8bcf89;padding:8px 3px;border-radius:8px;text-align:center;font-size:11px;margin:5px 2px;min-width:65px}
+.slot b{display:block;color:var(--green);font-size:14px}
+.line{display:flex;justify-content:center;flex-wrap:wrap;gap:5px}
+canvas{width:100%;max-width:330px;display:block;margin:12px auto;border-radius:12px}
+.actionrow{display:flex;gap:7px;flex-wrap:wrap}
+.actionrow button{flex:1}
+</style>
+</head>
+<body>
+
+<header>
+<h1>⚽ FC CHAMPIONS</h1>
+<p>THE ULTIMATE FOOTBALL HUB</p>
+<div class="score">
+<div><b id="countPlayers">0</b><br><small>Players</small></div>
+<div><b>10</b><br><small>Teams</small></div>
+<div><b id="matchCount">0</b><br><small>Matches</small></div>
+</div>
+</header>
+
+<nav>
+<button onclick="page('home')">HOME</button>
+<button onclick="page('tournament')">TOURNAMENT</button>
+<button onclick="page('register')">JOIN</button>
+<button onclick="page('dressing')">DRESSING ROOM</button>
+<button onclick="page('matches')">MATCH CENTER</button>
+<button onclick="page('table')">POINTS TABLE</button>
+<button onclick="page('cards')">CARD STUDIO</button>
+<button onclick="page('awards')">AWARDS</button>
+<button onclick="page('news')">NEWS</button>
+<button onclick="page('rules')">RULES</button>
+<button onclick="page('admin')">ADMIN STUDIO</button>
+</nav>
+
+<section id="home">
+<div class="card">
+<span class="tag">WELCOME TO THE CLUB</span>
+<h2 id="homeTitle">FC CHAMPIONS LEAGUE</h2>
+<p id="homeDesc">Build your squad. Represent your team. Fight for the trophy.</p>
+<button onclick="page('register')">JOIN THE TOURNAMENT</button>
+</div>
+<div class="card">
+<h2>🏟️ Tournament Dashboard</h2>
+<p id="homeInfo">Free Entry • 1v1 • Maximum 10 Teams</p>
+<div class="grid2">
+<button onclick="page('dressing')">VIEW SQUADS</button>
+<button onclick="page('matches')">VIEW FIXTURES</button>
+</div>
+</div>
+<div class="card">
+<h2>📢 Latest News</h2>
+<div id="homeNews">No announcements yet.</div>
+</div>
+</section>
+
+<section id="tournament" class="hidden">
+<div class="card">
+<h2>🏆 Tournament Information</h2>
+<h3 id="tourTitle">FC CHAMPIONS LEAGUE</h3>
+<p id="tourDescription">Tournament details will appear here.</p>
+<p><b>Start:</b> <span id="tourDate">To be announced</span></p>
+<p><b>Format:</b> <span id="tourFormat">1v1</span></p>
+<p><b>Entry:</b> <span id="tourEntry">FREE</span></p>
+<p><b>Status:</b> <span id="tourStatus">Registration Open</span></p>
+<p><b>Maximum Players:</b> <span id="tourLimit">10</span></p>
+</div>
+</section>
+
+<section id="register" class="hidden">
+<div class="card">
+<h2>📝 Player Registration</h2>
+<label>Player Name</label><input id="regName" placeholder="Your name">
+<label>FC Mobile UID</label><input id="regUid" placeholder="Your game UID">
+<label>Choose Animal/Bird Team</label>
+<select id="regTeam"></select>
+<button onclick="register()">SUBMIT REGISTRATION</button>
+<p id="regMsg"></p>
+</div>
+<div class="card"><h2>Registered Players</h2><div id="registeredList"></div></div>
+</section>
+
+<section id="dressing" class="hidden">
+<div class="card">
+<h2>👕 TEAM DRESSING ROOM</h2>
+<p>Choose a registered participant's team to view their FC Mobile playing XI.</p>
+<label>Select Team</label><select id="dressTeam" onchange="renderDressing()"></select>
+<div id="squadView"></div>
+</div>
+</section>
+
+<section id="matches" class="hidden">
+<div class="card"><h2>⚽ Match Center</h2><div id="matchList"></div></div>
+</section>
+
+<section id="table" class="hidden">
+<div class="card">
+<h2>📊 League Table</h2>
+<div style="overflow-x:auto"><table>
+<thead><tr><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>Pts</th></tr></thead>
+<tbody id="tableRows"></tbody>
+</table></div>
+</div>
+</section>
+
+<section id="cards" class="hidden">
+<div class="card">
+<h2>🎨 CARD STUDIO</h2>
+<label>Player Name</label><input id="cName" placeholder="PLAYER NAME">
+<label>Player Photo</label><input type="file" id="cPhoto" accept="image/*">
+<div class="grid2">
+<div><label>OVR</label><input id="cOvr" type="number" value="110" min="1" max="150"></div>
+<div><label>Position</label><select id="cPos"><option>ST</option><option>LW</option><option>RW</option><option>CAM</option><option>CM</option><option>CDM</option><option>LB</option><option>RB</option><option>CB</option><option>GK</option></select></div>
+<div><label>Country</label><input id="cCountry" placeholder="India"></div>
+<div><label>Club</label><input id="cClub" placeholder="FC Champions"></div>
+</div>
+<h3>Player Stats</h3>
+<div class="grid2">
+<div><label>PAC</label><input id="cPac" type="number" value="110"></div>
+<div><label>SHO</label><input id="cSho" type="number" value="108"></div>
+<div><label>PAS</label><input id="cPas" type="number" value="105"></div>
+<div><label>DRI</label><input id="cDri" type="number" value="112"></div>
+<div><label>DEF</label><input id="cDef" type="number" value="70"></div>
+<div><label>PHY</label><input id="cPhy" type="number" value="100"></div>
+</div>
+<label>Card Design</label>
+<select id="cDesign"><option value="gold">Legendary Gold</option><option value="blue">Royal Blue</option><option value="purple">Royal Purple</option><option value="green">Champions Green</option></select>
+<button onclick="drawCard()">UPDATE PREVIEW</button>
+<canvas id="cardCanvas" width="600" height="820"></canvas>
+<p class="small">Fan-made concept card. Not an official EA SPORTS FC Mobile card.</p>
+<button onclick="downloadCard()">DOWNLOAD CARD PNG</button>
+</div>
+</section>
+
+<section id="awards" class="hidden">
+<div class="card"><h2>🏆 Awards Hall</h2><div id="awardList"></div></div>
+</section>
+
+<section id="news" class="hidden">
+<div class="card"><h2>📢 News & Announcements</h2><div id="newsList"></div></div>
+</section>
+
+<section id="rules" class="hidden">
+<div class="card"><h2>📜 Tournament Rules</h2><div id="rulesText"></div></div>
+</section>
+
+<section id="admin" class="hidden">
+<div class="card">
+<h2>🛠️ ADMIN STUDIO</h2>
+<p class="small">Demo admin panel. Changes save in this browser only. This is not secure authentication.</p>
+
+<h3>1. Edit Tournament</h3>
+<label>Tournament Name</label><input id="aTitle">
+<label>Home Description</label><textarea id="aDesc"></textarea>
+<label>Tournament Details</label><textarea id="aTourDesc"></textarea>
+<div class="grid2">
+<div><label>Start Date</label><input id="aDate" type="date"></div>
+<div><label>Entry</label><input id="aEntry" placeholder="FREE"></div>
+<div><label>Format</label><input id="aFormat" placeholder="1v1"></div>
+<div><label>Player Limit</label><input id="aLimit" type="number" min="1" max="100"></div>
+</div>
+<label>Tournament Status</label><select id="aStatus"><option>Registration Open</option><option>Registration Closed</option><option>Live</option><option>Completed</option></select>
+<button onclick="saveTournament()">SAVE TOURNAMENT DETAILS</button>
+
+<hr>
+<h3>2. Manage News</h3>
+<label>News Title</label><input id="nTitle" placeholder="Announcement title">
+<label>News Details</label><textarea id="nBody" placeholder="Write full announcement"></textarea>
+<button onclick="addNews()">PUBLISH NEWS</button>
+<div id="adminNews"></div>
+
+<hr>
+<h3>3. Manage Tournament Rules</h3>
+<textarea id="aRules" placeholder="Write rules, one per line"></textarea>
+<button onclick="saveRules()">SAVE RULES</button>
+
+<hr>
+<h3>4. Manage Matches</h3>
+<label>Team 1</label><select id="mTeam1"></select>
+<label>Team 2</label><select id="mTeam2"></select>
+<div class="grid2">
+<div><label>Team 1 Score</label><input id="mScore1" type="number" min="0" value="0"></div>
+<div><label>Team 2 Score</label><input id="mScore2" type="number" min="0" value="0"></div>
+</div>
+<label>Match Date / Time</label><input id="mDate" placeholder="Date and time">
+<button onclick="addMatch()">ADD MATCH / RESULT</button>
+<div id="adminMatches"></div>
+
+<hr>
+<h3>5. Manage Points Table</h3>
+<p class="small">Enter each team's played, wins, draws and losses. Points are calculated automatically (3 for win, 1 for draw).</p>
+<label>Team</label><select id="pTeam"></select>
+<div class="grid2">
+<div><label>Played</label><input id="pPlayed" type="number" value="0"></div>
+<div><label>Won</label><input id="pWon" type="number" value="0"></div>
+<div><label>Draw</label><input id="pDraw" type="number" value="0"></div>
+<div><label>Lost</label><input id="pLost" type="number" value="0"></div>
+</div>
+<button onclick="savePoints()">SAVE TEAM STATS</button>
+
+<hr>
+<h3>6. Manage Team Dressing Rooms</h3>
+<label>Choose Registered Participant's Team</label><select id="aSquadTeam"></select>
+<div id="squadEditor"></div>
+<label>Formation</label>
+<select id="sFormation">
+<option>4-3-3</option><option>4-2-3-1</option><option>4-4-2</option><option>3-5-2</option><option>4-1-2-1-2</option><option>5-3-2</option>
+</select>
+<button onclick="saveFormation()">SAVE FORMATION</button>
+<p class="small">Add or edit the participant's 11 FC Mobile players below.</p>
+<div id="lineupInputs"></div>
+<button onclick="saveLineup()">SAVE PLAYING XI</button>
+
+<hr>
+<h3>7. Manage Awards</h3>
+<label>Award Name</label><input id="aAwardName" placeholder="Example: Golden Boot">
+<label>Winner Name</label><input id="aWinner" placeholder="Winner">
+<label>Winner Team</label><input id="aWinnerTeam" placeholder="Team">
+<button onclick="addAward()">PUBLISH AWARD</button>
+<div id="adminAwards"></div>
+
+<hr>
+<h3>8. Data Backup</h3>
+<p class="small">Export your browser data as a backup file. Import it later in this same app.</p>
+<button onclick="exportData()">EXPORT BACKUP</button>
+<label>Import Backup JSON</label><input type="file" id="importFile" accept=".json,application/json">
+<button onclick="importData()">IMPORT BACKUP</button>
+</div>
+</section>
+
+<script>
+const tg=window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();}
+
+const teams=["Wolf","Falcon","Shark","Panther","Hawk","Bear","Raven","Leopard","Owl","Rhino"];
+const positions=["GK","LB","CB","CB","RB","CDM","CM","CAM","LW","ST","RW"];
+const defaults=()=>({
+settings:{title:"FC CHAMPIONS LEAGUE",desc:"Build your squad. Represent your team. Fight for the trophy.",tourDesc:"Welcome to FC CHAMPIONS. Compete in our free football tournament.",date:"",entry:"FREE",format:"1v1",limit:10,status:"Registration Open"},
+players:[],news:[],matches:[],awards:[],rules:"1. Tournament is free.\n2. Respect all players.\n3. Submit genuine match results.\n4. No cheating or unfair play.\n5. Admin decisions are final.",
+points:{},squads:{}
+});
+
+let data;
+try{data=JSON.parse(localStorage.getItem("fcHubData"))||defaults()}catch(e){data=defaults()}
+function save(){localStorage.setItem("fcHubData",JSON.stringify(data))}
+function el(id){return document.getElementById(id)}
+function val(id){return el(id).value.trim()}
+function safe(s){let d=document.createElement("div");d.textContent=s??"";return d.innerHTML}
+function page(id){
+document.querySelectorAll("body>section").forEach(x=>x.classList.add("hidden"));
+el(id).classList.remove("hidden");
+render();
+}
+function fillSelect(id,arr,first){
+el(id).innerHTML=(first?'<option value="">'+first+'</option>':"")+arr.map(x=>`<option>${safe(x)}</option>`).join("");
+}
+function currentTeam(id){return val(id)}
+function getSquad(team){
+if(!data.squads[team])data.squads[team]={formation:"4-3-3",players:positions.map((p,i)=>({name:"",pos:p,ovr:0}))};
+return data.squads[team];
+}
+function init(){
+["regTeam","dressTeam","aSquadTeam","mTeam1","mTeam2","pTeam"].forEach(id=>fillSelect(id,teams,id==="regTeam"?"Choose team":""));
+fillSelect("aSquadTeam",teams);
+el("dressTeam").value=teams[0];
+el("aSquadTeam").value=teams[0];
+render();
+drawCard();
+}
+function register(){
+let name=val("regName"),uid=val("regUid"),team=val("regTeam");
+if(!name||!uid||!team)return alert("Please fill all fields.");
+if(data.players.length>=Number(data.settings.limit))return alert("Registration is full.");
+if(data.players.some(p=>p.uid===uid))return alert("UID already registered.");
+if(data.players.some(p=>p.team===team))return alert("This team is already selected.");
+data.players.push({name,uid,team});
+getSquad(team);
+save();el("regMsg").textContent="Registration saved on this device!";
+el("regName").value="";el("regUid").value="";render();
+}
+function saveTournament(){
+data.settings={title:val("aTitle"),desc:val("aDesc"),tourDesc:val("aTourDesc"),date:val("aDate"),entry:val("aEntry"),format:val("aFormat"),limit:Math.max(1,Number(val("aLimit"))||10),status:val("aStatus")};
+save();render();alert("Tournament details saved!");
+}
+function addNews(){
+let title=val("nTitle"),body=val("nBody");
+if(!title||!body)return alert("Enter news title and details.");
+data.news.unshift({title,body,date:new Date().toLocaleDateString()});
+save();el("nTitle").value="";el("nBody").value="";render();
+}
+function editNews(i){
+let n=data.news[i];let t=prompt("Edit title",n.title);if(t===null)return;
+let b=prompt("Edit news details",n.body);if(b===null)return;
+data.news[i]={...n,title:t,body:b};save();render();
+}
+function delNews(i){if(confirm("Delete this news?")){data.news.splice(i,1);save();render()}}
+function saveRules(){data.rules=val("aRules");save();render();alert("Rules saved!")}
+function addMatch(){
+let t1=val("mTeam1"),t2=val("mTeam2");
+if(!t1||!t2||t1===t2)return alert("Choose two different teams.");
+data.matches.push({t1,t2,s1:Number(val("mScore1"))||0,s2:Number(val("mScore2"))||0,date:val("mDate")||"To be announced"});
+save();render();
+}
+function delMatch(i){if(confirm("Delete match?")){data.matches.splice(i,1);save();render()}}
+function savePoints(){
+let t=val("pTeam");if(!t)return;
+let played=Number(val("pPlayed"))||0,won=Number(val("pWon"))||0,draw=Number(val("pDraw"))||0,lost=Number(val("pLost"))||0;
+data.points[t]={played,won,draw,lost,pts:won*3+draw};
+save();render();alert("Points table updated!");
+}
+function saveFormation(){
+let t=val("aSquadTeam");if(!t)return;
+getSquad(t).formation=val("sFormation");save();renderDressing();alert("Formation saved!");
+}
+function renderLineupEditor(){
+let t=val("aSquadTeam");if(!t)return;
+let s=getSquad(t);
+el("sFormation").value=s.formation;
+el("lineupInputs").innerHTML=s.players.map((p,i)=>`
+<div class="item">
+<b>Position ${i+1}</b>
+<div class="grid2">
+<input id="lpName${i}" placeholder="Player name" value="${safe(p.name)}">
+<select id="lpPos${i}">${["GK","LB","CB","RB","CDM","CM","CAM","LM","RM","LW","RW","ST","CF"].map(x=>`<option ${x===p.pos?"selected":""}>${x}</option>`).join("")}</select>
+</div>
+<label>Player OVR</label><input id="lpOvr${i}" type="number" min="0" max="150" value="${p.ovr||0}">
+</div>`).join("");
+}
+function saveLineup(){
+let t=val("aSquadTeam");if(!t)return;
+let s=getSquad(t);
+s.players=s.players.map((p,i)=>({name:val("lpName"+i),pos:val("lpPos"+i),ovr:Math.max(0,Math.min(150,Number(val("lpOvr"+i))||0))}));
+save();render();alert("Playing XI saved!");
+}
+function addAward(){
+let name=val("aAwardName"),winner=val("aWinner"),team=val("aWinnerTeam");
+if(!name||!winner)return alert("Enter award and winner.");
+data.awards.push({name,winner,team});save();render();
+el("aAwardName").value="";el("aWinner").value="";el("aWinnerTeam").value="";
+}
+function delAward(i){if(confirm("Delete award?")){data.awards.splice(i,1);save();render()}}
+function renderDressing(){
+let t=val("dressTeam");if(!t)return;
+let participant=data.players.find(p=>p.team===t);
+let s=getSquad(t);
+el("squadView").innerHTML=`
+<div class="item"><h3>${safe(t)} ${participant?"– "+safe(participant.name):""}</h3><span class="tag">${safe(s.formation)}</span>
+<p class="small">FC Mobile playing XI ${participant?"for registered participant":"(no participant registered yet)"}</p></div>
+<div class="pitch"><div class="line">${s.players.slice(8,11).map(slot).join("")}</div>
+<div class="line">${s.players.slice(5,8).map(slot).join("")}</div>
+<div class="pitchline"></div>
+<div class="line">${s.players.slice(1,5).map(slot).join("")}</div>
+<div class="line">${slot(s.players[0])}</div></div>
+${s.players.map((p,i)=>`<div class="item">${i+1}. <b>${safe(p.name||"Player not added")}</b> — ${safe(p.pos)} — OVR ${p.ovr||"—"}</div>`).join("")}`;
+}
+function slot(p){return `<div class="slot"><b>${p.ovr||"—"}</b>${safe(p.name||p.pos)}<br>${safe(p.pos)}</div>`}
+function render(){
+let s=data.settings;
+el("homeTitle").textContent=s.title;
+el("homeDesc").textContent=s.desc;
+el("homeInfo").textContent=`${s.entry} Entry • ${s.format} • Max ${s.limit} players`;
+el("tourTitle").textContent=s.title;el("tourDescription").textContent=s.tourDesc;
+el("tourDate").textContent=s.date||"To be announced";el("tourFormat").textContent=s.format;
+el("tourEntry").textContent=s.entry;el("tourStatus").textContent=s.status;el("tourLimit").textContent=s.limit;
+el("countPlayers").textContent=data.players.length;el("matchCount").textContent=data.matches.length;
+el("registeredList").innerHTML=data.players.length?data.players.map(p=>`<div class="item"><b>${safe(p.name)}</b> • ${safe(p.team)}<br><small>UID: ${safe(p.uid)}</small></div>`).join(""):"No registrations yet.";
+el("matchList").innerHTML=data.matches.length?data.matches.map((m,i)=>`<div class="item"><b>${safe(m.t1)} ${m.s1} – ${m.s2} ${safe(m.t2)}</b><p>${safe(m.date)}</p></div>`).join(""):"No matches announced.";
+el("adminMatches").innerHTML=data.matches.map((m,i)=>`<div class="item">${safe(m.t1)} ${m.s1}-${m.s2} ${safe(m.t2)} <button class="danger" onclick="delMatch(${i})">Delete</button></div>`).join("");
+el("tableRows").innerHTML=teams.map(t=>{let p=data.points[t]||{played:0,won:0,draw:0,lost:0,pts:0};return `<tr><td>${t}</td><td>${p.played}</td><td>${p.won}</td><td>${p.draw}</td><td>${p.lost}</td><td>${p.pts
