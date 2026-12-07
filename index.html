@@ -1,0 +1,331 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FC CHAMPIONS</title>
+<style>
+:root{--bg:#07150f;--panel:#10271c;--green:#20d879;--gold:#ffc94a;--white:#f3fff7}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#17452d,#07150f 65%);color:var(--white);font-family:Arial,sans-serif}
+header{padding:22px 15px;text-align:center;background:#06110c;border-bottom:2px solid var(--green)}
+header h1{margin:0;color:var(--green);letter-spacing:2px}
+header p{color:#b9d6c4;margin:8px 0 0}
+nav{display:flex;gap:7px;padding:12px;overflow-x:auto;background:#091a11;position:sticky;top:0;z-index:5}
+button{border:0;border-radius:8px;padding:11px 14px;background:var(--green);color:#06130b;font-weight:bold;cursor:pointer}
+nav button{white-space:nowrap;background:#183626;color:white}
+nav button.active{background:var(--green);color:#06130b}
+main{max-width:1000px;margin:auto;padding:15px}
+.page{display:none}.page.active{display:block}
+.panel{background:var(--panel);border:1px solid #28583c;border-radius:14px;padding:16px;margin:12px 0}
+h2{color:var(--green);margin-top:5px}
+h3{color:var(--gold)}
+input,select,textarea{width:100%;padding:11px;margin:6px 0 12px;background:#07170e;color:white;border:1px solid #426b50;border-radius:7px}
+label{display:block;color:#cce8d4;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.stat{background:#07170e;padding:13px;border-radius:9px;text-align:center}
+.stat b{display:block;color:var(--gold);font-size:22px}
+.item{background:#0a1b11;border:1px solid #315b3e;padding:12px;border-radius:9px;margin:8px 0}
+.small{font-size:12px;color:#b8d2c0}
+.danger{background:#e85a5a;color:white}
+.secondary{background:#315b40;color:white}
+footer{text-align:center;color:#9bb9a5;padding:25px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:9px;border-bottom:1px solid #345640;text-align:center}
+canvas{width:100%;max-width:330px;display:block;margin:12px auto;background:#10271c;border-radius:10px}
+</style>
+</head>
+<body>
+<header>
+<h1>⚽ FC CHAMPIONS 🏆</h1>
+<p>THE ULTIMATE FOOTBALL ARENA</p>
+</header>
+<nav id="nav">
+<button class="active" data-page="home">Home</button>
+<button data-page="tournament">Tournament</button>
+<button data-page="register">Register</button>
+<button data-page="dressing">Dressing Room</button>
+<button data-page="matches">Matches</button>
+<button data-page="table">League Table</button>
+<button data-page="cards">Card Studio</button>
+<button data-page="news">News</button>
+<button data-page="awards">Awards</button>
+<button data-page="rules">Rules</button>
+<button data-page="admin">Admin</button>
+</nav>
+<main>
+
+<section id="home" class="page active">
+<div class="panel">
+<h2>WELCOME TO FC CHAMPIONS</h2>
+<p>Your football. Your team. Your championship.</p>
+<div class="grid">
+<div class="stat"><b id="homeTeams">0</b>Registered Teams</div>
+<div class="stat"><b id="homeMatches">0</b>Matches</div>
+<div class="stat"><b id="homeNews">0</b>News Updates</div>
+</div>
+</div>
+<div class="panel"><h2>Latest News</h2><div id="homeNewsList"></div></div>
+<div class="panel"><h2>🏆 Tournament Updates</h2><div id="homeTournament"></div></div>
+</section>
+
+<section id="tournament" class="page">
+<div class="panel"><h2>Tournament Information</h2><div id="tournamentInfo"></div></div>
+</section>
+
+<section id="register" class="page">
+<div class="panel">
+<h2>Team Registration</h2>
+<form id="registerForm">
+<label>Captain / Player Name</label><input name="name" required>
+<label>Team Name</label><input name="team" required>
+<label>FC Mobile UID</label><input name="uid" required>
+<label>Telegram Username (optional)</label><input name="telegram">
+<button>Register Team</button>
+</form>
+</div>
+<div class="panel"><h2>Registered Teams</h2><div id="registeredList"></div></div>
+</section>
+
+<section id="dressing" class="page">
+<div class="panel">
+<h2>TEAM DRESSING ROOM</h2>
+<label>Select Team</label><select id="squadTeam"></select>
+<div id="squadView"></div>
+</div>
+</section>
+
+<section id="matches" class="page">
+<div class="panel"><h2>Match Center</h2><div id="matchList"></div></div>
+</section>
+
+<section id="table" class="page">
+<div class="panel">
+<h2>League Table</h2>
+<div style="overflow-x:auto"><table>
+<thead><tr><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>Pts</th></tr></thead>
+<tbody id="tableRows"></tbody>
+</table></div>
+</div>
+</section>
+
+<section id="cards" class="page">
+<div class="panel">
+<h2>🎨 CARD STUDIO</h2>
+<p class="small">Create your own fan-made football player card.</p>
+<label>Player Photo</label><input type="file" id="cardPhoto" accept="image/*">
+<label>Player Name</label><input id="cardName" placeholder="PLAYER NAME">
+<div class="grid">
+<div><label>OVR</label><input id="cardOvr" type="number" value="95"></div>
+<div><label>Position</label><input id="cardPos" value="ST"></div>
+<div><label>Country</label><input id="cardCountry" placeholder="Country"></div>
+<div><label>Club</label><input id="cardClub" placeholder="Club"></div>
+</div>
+<label>Card Theme</label>
+<select id="cardTheme"><option value="gold">Golden</option><option value="green">Emerald</option><option value="blue">Blue Ice</option><option value="purple">Royal Purple</option></select>
+<div class="grid">
+<div><label>PAC</label><input id="pac" type="number" value="95"></div>
+<div><label>SHO</label><input id="sho" type="number" value="94"></div>
+<div><label>PAS</label><input id="pas" type="number" value="90"></div>
+<div><label>DRI</label><input id="dri" type="number" value="93"></div>
+<div><label>DEF</label><input id="def" type="number" value="60"></div>
+<div><label>PHY</label><input id="phy" type="number" value="88"></div>
+</div>
+<button type="button" id="previewCard">Update Card Preview</button>
+<canvas id="cardCanvas" width="600" height="850"></canvas>
+<button type="button" id="downloadCard">Download PNG</button>
+<p class="small">Fan-made concept. Not an official EA SPORTS FC Mobile card.</p>
+</div>
+</section>
+
+<section id="news" class="page">
+<div class="panel"><h2>News & Announcements</h2><div id="newsList"></div></div>
+</section>
+
+<section id="awards" class="page">
+<div class="panel"><h2>🏆 Awards & Rewards</h2><div id="awardList"></div></div>
+</section>
+
+<section id="rules" class="page">
+<div class="panel"><h2>Tournament Rules</h2><div id="rulesText"></div></div>
+</section>
+
+<section id="admin" class="page">
+<div class="panel">
+<h2>⚙️ ADMIN STUDIO</h2>
+<p class="small">Local demo controls. Changes are saved only in this browser.</p>
+<h3>Tournament Settings</h3>
+<label>Tournament Name</label><input id="aTitle">
+<label>Date / Schedule</label><input id="aDate">
+<label>Format</label><input id="aFormat">
+<label>Maximum Teams</label><input id="aLimit" type="number">
+<label>Status</label><input id="aStatus">
+<label>Entry Details</label><input id="aEntry">
+<button id="saveTournament">Save Tournament</button>
+</div>
+
+<div class="panel">
+<h3>Post News</h3>
+<input id="aNewsTitle" placeholder="News title">
+<textarea id="aNewsBody" placeholder="News details"></textarea>
+<button id="addNews">Publish News</button>
+<div id="adminNews"></div>
+</div>
+
+<div class="panel">
+<h3>Add Match</h3>
+<label>Team 1</label><input id="mTeam1">
+<label>Team 2</label><input id="mTeam2">
+<div class="grid"><div><label>Score 1</label><input id="mScore1" type="number" value="0"></div><div><label>Score 2</label><input id="mScore2" type="number" value="0"></div></div>
+<label>Date / Time</label><input id="mDate">
+<button id="addMatch">Add Match</button>
+<div id="adminMatches"></div>
+</div>
+
+<div class="panel">
+<h3>Edit League Points</h3>
+<label>Team</label><select id="pointsTeam"></select>
+<div class="grid">
+<div><label>Played</label><input id="pPlayed" type="number" value="0"></div>
+<div><label>Won</label><input id="pWon" type="number" value="0"></div>
+<div><label>Draw</label><input id="pDraw" type="number" value="0"></div>
+<div><label>Lost</label><input id="pLost" type="number" value="0"></div>
+<div><label>Points</label><input id="pPts" type="number" value="0"></div>
+</div>
+<button id="savePoints">Save Points</button>
+</div>
+
+<div class="panel">
+<h3>Manage Dressing Room</h3>
+<label>Team</label><select id="aSquadTeam"></select>
+<label>Formation</label><select id="aFormation"><option>4-3-3</option><option>4-2-4</option><option>4-4-2</option><option>3-5-2</option><option>4-1-2-1-2</option><option>5-3-2</option></select>
+<div id="lineupEditor"></div>
+<button id="saveSquad">Save Playing XI</button>
+</div>
+
+<div class="panel">
+<h3>Manage Rules</h3>
+<textarea id="aRules" rows="6"></textarea>
+<button id="saveRules">Save Rules</button>
+</div>
+
+<div class="panel">
+<h3>Add Award</h3>
+<input id="aAward" placeholder="Award title">
+<input id="aReward" placeholder="Reward details">
+<button id="addAward">Add Award</button>
+<div id="adminAwards"></div>
+</div>
+
+<div class="panel">
+<h3>Backup</h3>
+<button id="exportData">Export Backup</button>
+<label>Import Backup JSON</label><input type="file" id="importData" accept=".json,application/json">
+</div>
+</section>
+</main>
+<footer>FC CHAMPIONS © Football Community</footer>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const defaultData={
+tournament:{title:"FC CHAMPIONS WEEKLY LEAGUE",date:"Coming Soon",format:"1v1 League",limit:10,status:"Registration Open",entry:"Free Entry"},
+players:[],matches:[],news:[],awards:[],
+rules:"1. Respect every participant.\n2. No cheating or unfair play.\n3. Play matches at the scheduled time.\n4. Share genuine match results.\n5. Admin decision will be final.",
+points:{},squads:{}
+};
+let data;
+try{data=JSON.parse(localStorage.getItem("fcHubData"))||structuredClone(defaultData)}catch(e){data=JSON.parse(JSON.stringify(defaultData))}
+function save(){localStorage.setItem("fcHubData",JSON.stringify(data));render()}
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function val(id){return $(id).value.trim()}
+function page(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));
+document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+render();
+}
+$("nav").addEventListener("click",e=>{let b=e.target.closest("[data-page]");if(b)page(b.dataset.page)});
+function getTeams(){return [...new Set(data.players.map(p=>p.team))]}
+function getSquad(team){
+if(!data.squads[team])data.squads[team]={formation:"4-3-3",players:Array.from({length:11},(_,i)=>({name:"",pos:["GK","LB","CB","CB","RB","CM","CM","CAM","LW","ST","RW"][i],ovr:0}))};
+return data.squads[team]
+}
+function render(){
+let t=data.tournament;
+$("homeTeams").textContent=getTeams().length;
+$("homeMatches").textContent=data.matches.length;
+$("homeNews").textContent=data.news.length;
+$("homeNewsList").innerHTML=data.news.slice().reverse().slice(0,3).map(n=>`<div class="item"><b>${safe(n.title)}</b><p>${safe(n.body)}</p></div>`).join("")||"No news yet.";
+$("homeTournament").textContent=t.title+" • "+t.status+" • "+t.format;
+$("tournamentInfo").innerHTML=`<h3>${safe(t.title)}</h3><p>Schedule: ${safe(t.date)}</p><p>Format: ${safe(t.format)}</p><p>Maximum teams: ${safe(t.limit)}</p><p>Status: ${safe(t.status)}</p><p>Entry: ${safe(t.entry)}</p>`;
+$("registeredList").innerHTML=data.players.map(p=>`<div class="item"><b>${safe(p.name)}</b> • ${safe(p.team)}<br><small>UID: ${safe(p.uid)}</small></div>`).join("")||"No registrations yet.";
+$("matchList").innerHTML=data.matches.map(m=>`<div class="item"><b>${safe(m.t1)} ${m.s1} – ${m.s2} ${safe(m.t2)}</b><p>${safe(m.date)}</p></div>`).join("")||"No matches announced.";
+$("tableRows").innerHTML=getTeams().map(team=>{let p=data.points[team]||{played:0,won:0,draw:0,lost:0,pts:0};return `<tr><td>${safe(team)}</td><td>${p.played}</td><td>${p.won}</td><td>${p.draw}</td><td>${p.lost}</td><td>${p.pts}</td></tr>`}).join("");
+$("newsList").innerHTML=data.news.slice().reverse().map(n=>`<div class="item"><h3>${safe(n.title)}</h3><p>${safe(n.body)}</p></div>`).join("")||"No news yet.";
+$("awardList").innerHTML=data.awards.map(a=>`<div class="item"><h3>🏆 ${safe(a.title)}</h3>${safe(a.reward)}</div>`).join("")||"Awards will be announced soon.";
+$("rulesText").innerHTML=safe(data.rules).replace(/\n/g,"<br>");
+const teams=getTeams();
+["squadTeam","aSquadTeam","pointsTeam"].forEach(id=>{let old=$(id).value;$(id).innerHTML=teams.map(x=>`<option>${safe(x)}</option>`).join("");if(teams.includes(old))$(id).value=old});
+renderSquad();renderAdmin();
+}
+function renderSquad(){
+let team=val("squadTeam");
+if(!team){$("squadView").innerHTML="Register a team first.";return}
+let s=getSquad(team);
+$("squadView").innerHTML=`<h3>${safe(team)} • ${safe(s.formation)}</h3>`+s.players.map((p,i)=>`<div class="item">${i+1}. <b>${safe(p.pos)}</b> — ${safe(p.name)||"Player not added"} <span class="small">OVR ${p.ovr||"-"}</span></div>`).join("");
+}
+function renderAdmin(){
+$("adminNews").innerHTML=data.news.map((n,i)=>`<div class="item">${safe(n.title)} <button class="danger" data-delete-news="${i}">Delete</button></div>`).join("");
+$("adminMatches").innerHTML=data.matches.map((m,i)=>`<div class="item">${safe(m.t1)} ${m.s1}-${m.s2} ${safe(m.t2)} <button class="danger" data-delete-match="${i}">Delete</button></div>`).join("");
+$("adminAwards").innerHTML=data.awards.map((a,i)=>`<div class="item">${safe(a.title)} <button class="danger" data-delete-award="${i}">Delete</button></div>`).join("");
+$("lineupEditor").innerHTML=Array.from({length:11},(_,i)=>{let s=getSquad(val("aSquadTeam"));let p=s.players[i];return `<div class="item"><b>Player ${i+1} – ${safe(p.pos)}</b><label>Player Name</label><input data-player-name="${i}" value="${safe(p.name)}"><label>Position</label><input data-player-pos="${i}" value="${safe(p.pos)}"><label>OVR</label><input data-player-ovr="${i}" type="number" min="0" max="150" value="${p.ovr}"></div>`}).join("");
+$("aTitle").value=data.tournament.title;$("aDate").value=data.tournament.date;$("aFormat").value=data.tournament.format;$("aLimit").value=data.tournament.limit;$("aStatus").value=data.tournament.status;$("aEntry").value=data.tournament.entry;$("aRules").value=data.rules;
+}
+$("registerForm").addEventListener("submit",e=>{
+e.preventDefault();let f=new FormData(e.target),team=String(f.get("team")).trim();
+if(data.players.some(p=>p.team.toLowerCase()===team.toLowerCase())){alert("This team name is already registered.");return}
+if(getTeams().length>=Number(data.tournament.limit)){alert("Tournament is full.");return}
+data.players.push({name:f.get("name"),team,uid:f.get("uid"),telegram:f.get("telegram")});
+getSquad(team);e.target.reset();save();alert("Registration saved on this device!");
+});
+$("squadTeam").addEventListener("change",renderSquad);
+$("aSquadTeam").addEventListener("change",renderAdmin);
+$("saveTournament").onclick=()=>{data.tournament={title:val("aTitle"),date:val("aDate"),format:val("aFormat"),limit:Number(val("aLimit"))||10,status:val("aStatus"),entry:val("aEntry")};save();alert("Tournament details saved.")};
+$("addNews").onclick=()=>{if(!val("aNewsTitle"))return alert("Enter a news title.");data.news.push({title:val("aNewsTitle"),body:val("aNewsBody")});$("aNewsTitle").value="";$("aNewsBody").value="";save()};
+$("addMatch").onclick=()=>{if(!val("mTeam1")||!val("mTeam2"))return alert("Enter both teams.");data.matches.push({t1:val("mTeam1"),t2:val("mTeam2"),s1:Number(val("mScore1"))||0,s2:Number(val("mScore2"))||0,date:val("mDate")});save()};
+$("savePoints").onclick=()=>{let team=val("pointsTeam");if(!team)return alert("Register a team first.");data.points[team]={played:Number(val("pPlayed")),won:Number(val("pWon")),draw:Number(val("pDraw")),lost:Number(val("pLost")),pts:Number(val("pPts"))};save();alert("Points saved.")};
+$("saveSquad").onclick=()=>{let team=val("aSquadTeam");if(!team)return alert("Register a team first.");let s=getSquad(team);s.formation=val("aFormation");s.players=s.players.map((p,i)=>({name:$("lineupEditor").querySelector(`[data-player-name="${i}"]`).value,pos:$("lineupEditor").querySelector(`[data-player-pos="${i}"]`).value,ovr:Number($("lineupEditor").querySelector(`[data-player-ovr="${i}"]`).value)||0}));save();alert("Playing XI saved.")};
+$("saveRules").onclick=()=>{data.rules=val("aRules");save();alert("Rules saved.")};
+$("addAward").onclick=()=>{if(!val("aAward"))return alert("Enter award title.");data.awards.push({title:val("aAward"),reward:val("aReward")});$("aAward").value="";$("aReward").value="";save()};
+$("admin").addEventListener("click",e=>{
+let b=e.target.closest("button");if(!b)return;
+if(b.dataset.deleteNews!==undefined){data.news.splice(Number(b.dataset.deleteNews),1);save()}
+if(b.dataset.deleteMatch!==undefined){data.matches.splice(Number(b.dataset.deleteMatch),1);save()}
+if(b.dataset.deleteAward!==undefined){data.awards.splice(Number(b.dataset.deleteAward),1);save()}
+});
+$("exportData").onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="fc-champions-backup.json";a.click();URL.revokeObjectURL(a.href)};
+$("importData").onchange=async e=>{let file=e.target.files[0];if(!file)return;try{let obj=JSON.parse(await file.text());if(!obj.tournament||!Array.isArray(obj.players))throw Error();data=obj;save();alert("Backup imported.")}catch(err){alert("Invalid backup file.")}};
+let photo=null;
+$("cardPhoto").onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{photo=new Image();photo.onload=drawCard;photo.src=r.result};r.readAsDataURL(f)};
+function drawCard(){
+let c=$("cardCanvas"),x=c.getContext("2d"),theme={gold:["#a66c16","#ffe7a0"],green:["#075b3d","#80ffc0"],blue:["#123e82","#a9e4ff"],purple:["#47216f","#e4b8ff"]}[$("cardTheme").value];
+let g=x.createLinearGradient(0,0,600,850);g.addColorStop(0,theme[0]);g.addColorStop(1,"#07130d");x.fillStyle=g;x.fillRect(0,0,600,850);
+x.strokeStyle=theme[1];x.lineWidth=12;x.strokeRect(18,18,564,814);
+x.fillStyle=theme[1];x.font="bold 64px Arial";x.fillText(($("cardOvr").value||"95"),45,100);
+x.font="bold 38px Arial";x.fillText(($("cardPos").value||"ST").toUpperCase(),48,150);
+if(photo){let scale=Math.min(480/photo.width,490/photo.height),w=photo.width*scale,h=photo.height*scale;x.drawImage(photo,(600-w)/2,165,w,h)}
+else{x.fillStyle="#24583b";x.fillRect(90,180,420,360);x.fillStyle=theme[1];x.font="bold 45px Arial";x.fillText("FC PLAYER",190,440)}
+x.fillStyle=theme[1];x.textAlign="center";x.font="bold 42px Arial";x.fillText(($("cardName").value||"PLAYER NAME").toUpperCase(),300,625);
+x.font="22px Arial";x.fillText((val("cardCountry")+" • "+val("cardClub")).toUpperCase(),300,665);
+let stats=["PAC","SHO","PAS","DRI","DEF","PHY"];x.textAlign="left";x.font="bold 27px Arial";
+stats.forEach((s,i)=>{let col=i%2,row=Math.floor(i/2);x.fillText(s+"  "+($(s.toLowerCase()).value||"0"),100+col*230,720+row*42)});
+x.textAlign="center";x.font="16px Arial";x.fillText("FC CHAMPIONS • FAN-MADE CONCEPT",300,810);
+}
+$("previewCard").onclick=drawCard;$("downloadCard").onclick=()=>{drawCard();let a=document.createElement("a");a.download="fc-champions-player-card.png";a.href=$("cardCanvas").toDataURL("image/png");a.click()};
+["cardName","cardOvr","cardPos","cardCountry","cardClub","cardTheme","pac","sho","pas","dri","def","phy"].forEach(id=>$(id).addEventListener("input",drawCard));
+render();drawCard();
+</script>
+</body>
+</html>
