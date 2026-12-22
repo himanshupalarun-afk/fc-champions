@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FC CHAMPIONS – CARD STUDIO</title>
+<style>
+:root{--bg:#07111f;--panel:#101f33;--line:#29415e;--text:#f3f7ff;--muted:#9eb0c8;--green:#32e6a1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#17365a,#07111f 48%,#040912);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+header{text-align:center;padding:22px;background:#081525;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.logo{font-weight:900;letter-spacing:2px;font-size:30px}.logo span{color:var(--green)}
+nav{display:flex;gap:8px;overflow:auto;padding:12px;max-width:1200px;margin:auto}
+button,.btn{border:1px solid #365475;background:#1b3554;color:white;padding:10px 14px;border-radius:10px;font-weight:bold;cursor:pointer}
+button.primary{background:#087a66;border-color:#35e4ae}
+main{max-width:1100px;margin:auto;padding:14px}.page{display:none}.page.active{display:block}
+.hero,.card,.panel{background:#101f33;border:1px solid var(--line);border-radius:15px;padding:16px;margin:10px 0}
+.hero{background:linear-gradient(135deg,#153252,#0d1c30);padding:25px}
+.grid,.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:11px;border-radius:9px;border:1px solid #36506d;background:#071525;color:white;font:inherit}
+textarea{min-height:90px}.muted{color:var(--muted);font-size:13px}
+.stat{font-size:28px;font-weight:900;color:var(--green)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pitch{background:#126447;border:3px solid #b8e6ca;border-radius:12px;padding:18px;text-align:center}
+.players{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.player{background:#ffffff20;border:1px solid #ffffff55;border-radius:8px;padding:7px}
+.player input{padding:7px}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:460px}
+td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line)}
+th{color:var(--green)}.empty{color:var(--muted);padding:18px;text-align:center}
+.card-preview{width:min(100%,310px);margin:14px auto;padding:18px;border-radius:20px;background:linear-gradient(145deg,#f9d66b,#a85b19 55%,#291b22);color:#17131a;text-align:center}
+.card-preview img{width:100%;height:180px;object-fit:contain;background:#ffffff55;border-radius:12px}
+.ovr{font-size:42px;font-weight:900}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.stats div{background:#0002;padding:7px;border-radius:7px;font-weight:bold}
+footer{text-align:center;color:var(--muted);padding:25px}
+</style>
+</head>
+<body>
+<header><div class="logo">FC <span>CHAMPIONS</span> 🏆</div><p>COMMUNITY • TOURNAMENT • CARD STUDIO</p></header>
+<nav>
+<button data-page="home">Home</button><button data-page="registration">Registration</button><button data-page="matches">Match Center</button><button data-page="table">League Table</button><button data-page="squad">Dressing Room</button><button data-page="cards">Card Studio</button><button data-page="news">News</button><button data-page="awards">Awards</button><button data-page="rules">Rules</button><button data-page="admin">Admin Studio</button>
+</nav>
+<main>
+<section id="home" class="page active">
+<div class="hero"><h1>WELCOME TO THE ARENA</h1><p>Your home for FC Mobile community tournaments and custom player cards.</p><div class="actions"><button class="primary" data-page="registration">Join Tournament</button><button data-page="cards">Create Player Card</button></div></div>
+<div class="grid"><div class="card">Registered Teams<div class="stat" id="homeTeams">0</div></div><div class="card">Matches Added<div class="stat" id="homeMatches">0</div></div><div class="card">Awards<div class="stat" id="homeAwards">0</div></div></div>
+<div class="card"><h2>Latest News</h2><div id="homeNews">No announcements yet.</div></div>
+</section>
+<section id="registration" class="page"><div class="hero"><h1>TEAM REGISTRATION</h1></div><div class="panel"><label>Player Name</label><input id="regName" placeholder="Enter your name"><label>Team</label><select id="regTeam"></select><button class="primary" id="registerBtn">Register Team</button></div><div class="card"><h2>Registered Teams</h2><div id="registrationList"></div></div></section>
+<section id="matches" class="page"><div class="hero"><h1>MATCH CENTER</h1></div><div id="matchList"></div></section>
+<section id="table" class="page"><div class="hero"><h1>LEAGUE TABLE</h1></div><div id="leagueTable"></div></section>
+<section id="squad" class="page"><div class="hero"><h1>DRESSING ROOM</h1></div><div class="panel"><label>Select Team</label><select id="squadTeam"></select><label>Formation</label><select id="formation"><option>4-3-3 Attack</option><option>4-3-3 Holding</option><option>4-2-3-1</option><option>4-4-2</option><option>3-5-2</option></select><div class="pitch"><h3>PLAYING XI</h3><div id="squadPlayers" class="players"></div></div><button class="primary" id="saveSquad">Save Playing XI</button></div></section>
+<section id="cards" class="page"><div class="hero"><h1>CARD STUDIO</h1></div><div class="panel"><div class="row"><div><label>Player Name</label><input id="cardName" value="NEW LEGEND"></div><div><label>OVR</label><input id="cardOvr" type="number" value="95"></div><div><label>Position</label><input id="cardPos" value="ST"></div><div><label>Country</label><input id="cardCountry" value="IND"></div><div><label>Club</label><input id="cardClub" value="FC CHAMPIONS"></div><div><label>Player Photo</label><input id="cardPhoto" type="file" accept="image/*"></div></div><div class="row" id="cardStats"></div><button class="primary" id="downloadCard">Download PNG</button><div class="card-preview"><div class="ovr" id="previewOvr">95</div><div id="previewPos">ST</div><img id="previewPhoto" alt="Player preview"><h2 id="previewName">NEW LEGEND</h2><div id="previewClub">FC CHAMPIONS</div><div class="stats" id="previewStats"></div></div></div></section>
+<section id="news" class="page"><div class="hero"><h1>NEWS & ANNOUNCEMENTS</h1></div><div id="newsList"></div></section>
+<section id="awards" class="page"><div class="hero"><h1>HALL OF FAME</h1></div><div id="awardList"></div></section>
+<section id="rules" class="page"><div class="hero"><h1>TOURNAMENT RULES</h1></div><div class="card" id="rulesText"></div></section>
+<section id="admin" class="page"><div class="hero"><h1>ADMIN STUDIO</h1><p>Local demo controls. Data is stored in this browser only.</p></div>
+<div class="card"><h3>Add News</h3><textarea id="aNews"></textarea><button class="primary" id="addNews">Publish News</button></div>
+<div class="card"><h3>Add Match</h3><label>Home Team</label><select id="aHome"></select><label>Away Team</label><select id="aAway"></select><label>Date / Time</label><input id="aDate"><label>Score / Status</label><input id="aScore"><button class="primary" id="addMatch">Add Match</button></div>
+<div class="card"><h3>Update League Points</h3><label>Team</label><select id="aPointsTeam"></select><div class="row"><input id="aPlayed" type="number" placeholder="Played"><input id="aWon" type="number" placeholder="Won"><input id="aDrawn" type="number" placeholder="Drawn"><input id="aLost" type="number" placeholder="Lost"><input id="aGD" type="number" placeholder="Goal Difference"></div><button class="primary" id="savePoints">Save Points</button></div>
+<div class="card"><h3>Manage Squad</h3><label>Team</label><select id="aSquadTeam"></select><label>Formation</label><select id="aFormation"><option>4-3-3 Attack</option><option>4-3-3 Holding</option><option>4-2-3-1</option><option>4-4-2</option><option>3-5-2</option></select><div id="lineupEditor" class="players"></div><button class="primary" id="adminSaveSquad">Save Admin Squad</button></div>
+<div class="card"><h3>Rules</h3><textarea id="aRules"></textarea><button class="primary" id="saveRules">Save Rules</button></div>
+<div class="card"><h3>Add Award</h3><input id="aAward" placeholder="Award title"><input id="aReward" placeholder="Winner"><button class="primary" id="addAward">Add Award</button></div>
+<div class="card"><h3>Backup</h3><button id="exportData">Export Backup</button><label class="btn">Import Backup<input id="importData" type="file" accept="application/json" style="display:none"></label><button id="resetData">Reset All Data</button></div>
+</section>
+</main><footer>FC CHAMPIONS • Play Fair • Respect Everyone</footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const TEAMS=["Bear FC","Wolf FC","Panther FC","Shark FC","Scorpion FC","Cobra FC","Owl FC","Rhino FC","Bull FC","Crocodile FC"];
+const blankSquad=()=>({formation:"4-3-3 Attack",players:Array.from({length:11},(_,i)=>({name:"Player "+(i+1),pos:["GK","RB","CB","CB","LB","CDM","CM","CAM","RW","ST","LW"][i],ovr:0}))});
+const fresh=()=>({registrations:[],matches:[],news:[],awards:[],rules:"1. Play fairly and respectfully.\n2. Complete matches within the announced schedule.\n3. Share genuine match results with the admin.\n4. Admin decisions are final.",points:{},squads:{}});
+let data;try{data=JSON.parse(localStorage.getItem("fcChampionsData")||"null")||fresh()}catch(e){data=fresh()}
+function save(){localStorage.setItem("fcChampionsData",JSON.stringify(data));renderAll()}
+function val(id){return $(id).value.trim()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function getSquad(t){if(!data.squads[t])data.squads[t]=blankSquad();return data.squads[t]}
+function fillSelect(id,blank=false){let el=$(id);if(!el)return;let old=el.value;el.innerHTML=(blank?'<option value="">Choose team</option>':"")+TEAMS.map(t=>`<option>${t}</option>`).join("");if([...el.options].some(o=>o.value===old))el.value=old}
+function go(page){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===page));window.scrollTo({top:0,behavior:"smooth"})}
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
+function renderRegistration(){let used=data.registrations.map(r=>r.team);$("regTeam").innerHTML=TEAMS.map(t=>`<option value="${esc(t)}" ${used.includes(t)?"disabled":""}>${esc(t)}${used.includes(t)?" — Taken":""}</option>`).join("");$("registrationList").innerHTML=data.registrations.length?data.registrations.map(r=>`<div class="card"><b>${esc(r.team)}</b><div class="muted">${esc(r.name)}</div></div>`).join(""):'<div class="empty">No teams registered yet.</div>'}
+$("registerBtn").onclick=()=>{let name=val("regName"),team=val("regTeam");if(!name)return alert("Enter your name.");if(!team)return alert("Choose a team.");if(data.registrations.some(r=>r.team===team))return alert("Team already registered.");data.registrations.push({name,team});$("regName").value="";save();alert("Registration saved in this browser.")};
+function renderMatches(){$("matchList").innerHTML=data.matches.length?data.matches.map(m=>`<div class="card"><b>${esc(m.home)} vs ${esc(m.away)}</b><div class="muted">${esc(m.date)} • ${esc(m.score||"Upcoming")}</div></div>`).join(""):'<div class="empty">No matches announced.</div>'}
+function renderTable(){let rows=TEAMS.map(team=>({team,...(data.points[team]||{played:0,won:0,drawn:0,lost:0,gd:0})})).sort((a,b)=>(b.won*3+b.drawn)-(a.won*3+a.drawn)||b.gd-a.gd);$("leagueTable").innerHTML='<div class="tablewrap"><table><tr><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>PTS</th></tr>'+rows.map(r=>`<tr><td>${esc(r.team)}</td><td>${r.played}</td><td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td><td>${r.gd}</td><td>${r.won*3+r.drawn}</td></tr>`).join("")+'</table></div>'}
+function makeInputs(target,s){$(target).innerHTML=s.players.map((p,i)=>`<div class="player"><small>${i+1}</small><input data-player-name="${i}" value="${esc(p.name)}"><input data-player-pos="${i}" value="${esc(p.pos)}"><input data-player-ovr="${i}" type="number" value="${Number(p.ovr)||0}"></div>`).join("")}
+function renderSquad(){fillSelect("squadTeam",true);let t=val("squadTeam");if(!t){$("squadPlayers").innerHTML="Choose a team.";return}let s=getSquad(t);$("formation").value=s.formation;makeInputs("squadPlayers",s)}
+$("squadTeam").onchange=renderSquad;
+function readPlayers(target,s){s.players=s.players.map((p,i)=>({name:$(target).querySelector(`[data-player-name="${i}"]`).value,pos:$(target).querySelector(`[data-player-pos="${i}"]`).value,ovr:+$(target).querySelector(`[data-player-ovr="${i}"]`).value||0}))}
+$("saveSquad").onclick=()=>{let t=val("squadTeam");if(!t)return alert("Choose a team.");let s=getSquad(t);s.formation=val("formation");readPlayers("squadPlayers",s);save();alert("Playing XI saved.")};
+function renderNews(){$("newsList").innerHTML=data.news.length?data.news.slice().reverse().map(n=>`<div class="card">${esc(n.text)}</div>`).join(""):'<div class="empty">No news yet.</div>';$("homeNews").textContent=data.news.length?data.news[data.news.length-1].text:"No announcements yet."}
+function renderAwards(){$("awardList").innerHTML=data.awards.length?data.awards.map(a=>`<div class="card"><h3>🏆 ${esc(a.title)}</h3>${esc(a.reward)}</div>`).join(""):'<div class="empty">No awards yet.</div>'}
+function renderAll(){renderRegistration();renderMatches();renderTable();renderSquad();renderNews();renderAwards();$("homeTeams").textContent=data.registrations.length;$("homeMatches").textContent=data.matches.length;$("homeAwards").textContent=data.awards.length;$("rulesText").innerHTML=esc(data.rules).replace(/\n/g,"<br>");$("aRules").value=data.rules;["aHome","aAway","aPointsTeam","aSquadTeam"].forEach(id=>fillSelect(id,true));let t=val("aSquadTeam")||TEAMS[0];$("aSquadTeam").value=t;let s=getSquad(t);$("aFormation").value=s.formation;makeInputs("lineupEditor",s)}
+$("addNews").onclick=()=>{let text=val("aNews");if(!text)return alert("Write news.");data.news.push({text});$("aNews").value="";save()};
+$("addMatch").onclick=()=>{let home=val("aHome"),away=val("aAway");if(!home||!away||home===away)return alert("Choose two different teams.");data.matches.push({home,away,date:val("aDate"),score:val("aScore")});save()};
+$("savePoints").onclick=()=>{let t=val("aPointsTeam");if(!t)return alert("Choose a team.");data.points[t]={played:+val("aPlayed")||0,won:+val("aWon")||0,drawn:+val("aDrawn")||0,lost:+val("aLost")||0,gd:+val("aGD")||0};save()};
+$("adminSaveSquad").onclick=()=>{let t=val("aSquadTeam"),s=getSquad(t);s.formation=val("aFormation");readPlayers("lineupEditor",s);save();alert("Admin squad saved.")};
+$("aSquadTeam").onchange=()=>{let s=getSquad(val("aSquadTeam"));$("aFormation").value=s.formation;makeInputs("lineupEditor",s)};
+$("saveRules").onclick=()=>{data.rules=val("aRules");save();alert("Rules saved.")};
+$("addAward").onclick=()=>{let title=val("aAward");if(!title)return alert("Enter award title.");data.awards.push({title,reward:val("aReward")});$("aAward").value="";$("aReward").value="";save()};
+$("exportData").onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="fc-champions-backup.json";a.click();URL.revokeObjectURL(a.href)};
+$("importData").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text());if(!obj||!Array.isArray(obj.registrations))throw Error();data={...fresh(),...obj};save();alert("Backup imported.")}catch(err){alert("Invalid backup file.")}e.target.value=""};
+$("resetData").onclick=()=>{if(confirm("Reset all data in this browser?")){data=fresh();save()}};
+const statNames=["PAC","SHO","PAS","DRI","DEF","PHY"];let cardImage="";
+$("cardStats").innerHTML=statNames.map(s=>`<div><label>${s}</label><input id="stat${s}" type="number" value="80"></div>`).join("");
+function updateCard(){$("previewOvr").textContent=val("cardOvr")||"0";$("previewPos").textContent=val("cardPos");$("previewName").textContent=val("cardName");$("previewClub").textContent=val("cardCountry")+" • "+val("cardClub");$("previewStats").innerHTML=statNames.map(s=>`<div>${s}<br>${$("stat"+s).value}</div>`).join("");if(cardImage)$("previewPhoto").src=cardImage}
+["cardName","cardOvr","cardPos","cardCountry","cardClub",...statNames.map(s=>"stat"+s)].forEach(id=>$(id).addEventListener("input",updateCard));
+$("cardPhoto").onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{cardImage=r.result;updateCard()};r.readAsDataURL(f)};
+$("downloadCard").onclick=()=>{let c=document.createElement("canvas");c.width=700;c.height=1000;let x=c.getContext("2d"),g=x.createLinearGradient(0,0,700,1000);g.addColorStop(0,"#ffe58a");g.addColorStop(.55,"#b66b27");g.addColorStop(1,"#291b28");x.fillStyle=g;x.fillRect(0,0,700,1000);x.fillStyle="#20151b";x.textAlign="center";x.font="bold 90px Arial";x.fillText(val("cardOvr"),100,120);x.font="bold 48px Arial";x.fillText(val("cardPos"),100,180);x.font="bold 52px Arial";x.fillText(val("cardName").toUpperCase(),350,850);x.font="28px Arial";x.fillText(val("cardCountry")+" • "+val("cardClub"),350,900);function finish(){x.textAlign="left";x.font="bold 34px Arial";statNames.forEach((s,i)=>x.fillText(s+" "+$("stat"+s).value,80+(i%3)*190,965));let a=document.createElement("a");a.download="fc-champions-card.png";a.href=c.toDataURL("image/png");a.click()}if(cardImage){let im=new Image();im.onload=()=>{x.drawImage(im,100,220,500,540);finish()};im.src=cardImage}else finish()};
+renderAll();updateCard();
+</script>
+</body>
+</html>
